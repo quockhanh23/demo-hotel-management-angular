@@ -190,6 +190,8 @@ h2 { font-size: 1.125rem; }
 }
 
 .toast-container {
+  /* Nằm dưới header (cao 4rem) để không che nút Đăng xuất */
+  top: 4rem;
   z-index: 1090;
 }
 
