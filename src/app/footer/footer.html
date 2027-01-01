@@ -1,0 +1,23 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="name">Hotel Management</p>
+      <p class="note">Xem phòng trống theo ngày và đặt phòng trực tuyến.</p>
+    </div>
+
+    <nav aria-label="Liên kết cuối trang">
+      <ul>
+        <li><a routerLink="/hotels">Khách sạn</a></li>
+        @if (auth.isLoggedIn()) {
+          <li><a routerLink="/bookings">Đơn đặt phòng</a></li>
+          <li><a routerLink="/profile">Hồ sơ của tôi</a></li>
+        } @else {
+          <li><a routerLink="/login">Đăng nhập</a></li>
+          <li><a routerLink="/register">Đăng ký</a></li>
+        }
+      </ul>
+    </nav>
+
+    <p class="copyright">© {{ year }} Hotel Management</p>
+  </div>
+</footer>
