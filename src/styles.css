@@ -1,1 +1,243 @@
-/* You can add global styles to this file, and also import other style files */
+/* Màu và kiểu dùng chung, ghi đè lên Bootstrap */
+:root {
+  --ink: #14263d;
+  --ink-soft: #51606f;
+  --line: #dfe5ec;
+  --surface-soft: #f8fafc;
+  --bs-body-bg: #f5f7fa;
+  --bs-body-color: #24364b;
+  --bs-heading-color: var(--ink);
+  --bs-border-color: var(--line);
+  --bs-secondary-color: var(--ink-soft);
+}
+
+h1, h2 {
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.125rem; }
+
+.text-muted {
+  color: var(--ink-soft) !important;
+}
+
+/* Đầu trang */
+.page-head {
+  margin-bottom: 1.5rem;
+}
+
+.page-head h1,
+.page-head p {
+  margin-bottom: 0;
+}
+
+.page-head p {
+  margin-top: 0.35rem;
+  color: var(--ink-soft);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* Khung nội dung */
+.card {
+  --bs-card-bg: #fff;
+  --bs-card-border-color: var(--line);
+  --bs-card-border-radius: 0.5rem;
+  --bs-card-inner-border-radius: calc(0.5rem - 1px);
+  --bs-card-spacer-x: 1.25rem;
+  --bs-card-spacer-y: 1.25rem;
+  --bs-card-cap-padding-x: 1.25rem;
+  --bs-card-cap-padding-y: 1rem;
+}
+
+.card-title {
+  margin-bottom: 1rem;
+}
+
+/* Form */
+.form-label {
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.form-control,
+.form-select {
+  border-color: #b9c4d0;
+  background-color: #fff;
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background-color: #e9edf2;
+}
+
+.btn {
+  --bs-btn-font-weight: 500;
+}
+
+.auth-card {
+  max-width: 27rem;
+  margin: 1rem auto 0;
+}
+
+.auth-card.wide {
+  max-width: 38rem;
+}
+
+.auth-card .card-body {
+  padding: 2rem;
+}
+
+.auth-card h1 {
+  margin-bottom: 0.35rem;
+}
+
+.auth-card .lead-text {
+  margin-bottom: 1.5rem;
+  color: var(--ink-soft);
+}
+
+/* Bảng */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: var(--surface-soft);
+  margin-bottom: 0;
+}
+
+.table > :not(caption) > * > * {
+  padding: 0.8rem 0.75rem;
+}
+
+.table > :not(caption) > * > :first-child { padding-left: 1.25rem; }
+.table > :not(caption) > * > :last-child { padding-right: 1.25rem; }
+
+.table thead th {
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table-card {
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table .empty {
+  padding-block: 2.5rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+/* Nhãn trạng thái */
+.status {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.25rem;
+  background: #e9edf2;
+  color: #43515f;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pending { background: #fff0c9; color: #704d00; }
+.status-confirmed { background: #e3edfd; color: #0a4bb0; }
+.status-completed { background: #dcf3e6; color: #11613a; }
+
+/* Phân trang, thông báo */
+.pagination {
+  --bs-pagination-bg: #fff;
+  --bs-pagination-border-color: var(--line);
+  margin-bottom: 0;
+}
+
+.toast-container {
+  z-index: 1090;
+}
+
+/* Màn hình nhỏ: mỗi dòng của bảng thành một khối, tên cột lấy từ data-label */
+@media (max-width: 767.98px) {
+  h1 { font-size: 1.5rem; }
+
+  .auth-card .card-body { padding: 1.25rem; }
+
+  .table-stack thead { display: none; }
+
+  .table-stack,
+  .table-stack tbody,
+  .table-stack tr {
+    display: block;
+  }
+
+  .table-stack tr {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .table-stack tr:last-child { border-bottom: 0; }
+
+  .table.table-stack > tbody > tr > td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .table-stack td[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .table.table-stack > tbody > tr > td.empty {
+    display: block;
+    padding-block: 1.5rem;
+    text-align: center;
+  }
+
+  .table.table-stack > tbody > tr > td:empty { display: none; }
+
+  .table-stack .form-select,
+  .table-stack .form-control {
+    max-width: 12rem;
+  }
+
+  .table-stack .row-actions { width: 100%; }
+}

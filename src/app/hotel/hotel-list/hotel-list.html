@@ -1,0 +1,56 @@
+<div class="page-head">
+  <h1>Danh sách khách sạn</h1>
+  <p>Chọn khách sạn để xem phòng và đặt theo ngày.</p>
+</div>
+
+@if (auth.isAdmin()) {
+  <div class="card mb-4">
+    <div class="card-body">
+      <h2 class="card-title">{{ editingId() ? 'Sửa khách sạn' : 'Thêm khách sạn' }}</h2>
+      <form ngNativeValidate class="row g-3 align-items-end" (ngSubmit)="save()">
+        <div class="col-md-5">
+          <label class="form-label" for="hotel-name">Tên khách sạn</label>
+          <input id="hotel-name" class="form-control" name="hotelName" [(ngModel)]="hotelName" maxlength="150" required />
+        </div>
+        <div class="col-md-5">
+          <label class="form-label" for="hotel-address">Địa chỉ</label>
+          <input id="hotel-address" class="form-control" name="address" [(ngModel)]="address" maxlength="255" />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button class="btn btn-primary flex-fill">Lưu</button>
+          @if (editingId()) {
+            <button type="button" class="btn btn-outline-secondary" (click)="cancelEdit()">Hủy</button>
+          }
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (hotels(); as page) {
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+    @for (hotel of page.content; track hotel.hotelId) {
+      <div class="col">
+        <div class="card hotel-card h-100">
+          <div class="facade" aria-hidden="true"></div>
+          <div class="card-body">
+            <h2>
+              <a [routerLink]="['/hotels', hotel.hotelId]">{{ hotel.hotelName }}</a>
+            </h2>
+            <p class="card-text text-muted">{{ hotel.address || 'Chưa có địa chỉ' }}</p>
+          </div>
+          <div class="card-footer bg-white d-flex flex-wrap gap-2">
+            <a class="btn btn-primary btn-sm me-auto" [routerLink]="['/hotels', hotel.hotelId]">Xem phòng</a>
+            @if (auth.isAdmin()) {
+              <button class="btn btn-outline-secondary btn-sm" (click)="edit(hotel)">Sửa</button>
+              <button class="btn btn-outline-danger btn-sm" (click)="remove(hotel)">Xóa</button>
+            }
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <div class="col-12 w-100"><div class="card empty-state">Chưa có khách sạn nào.</div></div>
+    }
+  </div>
+  <app-pagination [page]="page" (pageChange)="load($event)" />
+}

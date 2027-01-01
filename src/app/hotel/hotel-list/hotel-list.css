@@ -1,0 +1,48 @@
+.hotel-card {
+  overflow: hidden;
+}
+
+/* Mặt tiền khách sạn vẽ bằng CSS vì dữ liệu chưa có ảnh.
+   Mỗi ô cửa sổ chiếm 2rem x 2rem; ba lớp --lit là ba ô đang sáng đèn */
+.facade {
+  --wall: #1f4068;
+  --window: #3d6390;
+  --lit: linear-gradient(#ffd978, #ffd978);
+  height: 6.5rem;
+  background:
+    linear-gradient(90deg, transparent 0.85rem, var(--wall) 0.85rem) 0.6rem 0 / 2rem 100%,
+    linear-gradient(transparent 1.1rem, var(--wall) 1.1rem) 0 0.75rem / 100% 2rem,
+    var(--lit) 4.6rem 0.75rem / 2rem 2rem no-repeat,
+    var(--lit) 10.6rem 2.75rem / 4rem 2rem no-repeat,
+    var(--lit) 16.6rem 4.75rem / 2rem 2rem no-repeat,
+    var(--window);
+}
+
+.col:nth-child(3n + 2) .facade {
+  --wall: #28575a;
+  --window: #47797b;
+}
+
+.col:nth-child(3n) .facade {
+  --wall: #6b3f46;
+  --window: #8f5f66;
+}
+
+.hotel-card h2 {
+  margin-bottom: 0.35rem;
+}
+
+.hotel-card h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hotel-card h2 a:hover {
+  color: var(--bs-primary);
+}
+
+.empty-state {
+  padding: 3rem 1rem;
+  color: var(--ink-soft);
+  text-align: center;
+}

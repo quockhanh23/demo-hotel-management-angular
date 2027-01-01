@@ -1,0 +1,115 @@
+<a routerLink="/hotels" class="back-link">&larr; Danh sách khách sạn</a>
+
+@if (hotel(); as h) {
+  <div class="page-head">
+    <h1>{{ h.hotelName }}</h1>
+    <p>{{ h.address || 'Chưa có địa chỉ' }}</p>
+  </div>
+}
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form ngNativeValidate class="row g-3 align-items-end" (ngSubmit)="search()">
+      <div class="col-md-4">
+        <label class="form-label" for="stay-checkIn">Ngày nhận phòng</label>
+        <input
+          id="stay-checkIn"
+          class="form-control"
+          type="date"
+          name="checkIn"
+          [min]="today"
+          [ngModel]="checkIn()"
+          (ngModelChange)="onCheckInChange($event)"
+          required
+        />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="stay-checkOut">Ngày trả phòng</label>
+        <input id="stay-checkOut" class="form-control" type="date" name="checkOut" [min]="checkIn()" [(ngModel)]="checkOut" required />
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-primary flex-fill">Tìm phòng trống</button>
+        @if (onlyAvailable()) {
+          <button type="button" class="btn btn-outline-secondary" (click)="showAll()">Xem tất cả</button>
+        }
+      </div>
+    </form>
+  </div>
+</div>
+
+@if (auth.isAdmin()) {
+  <div class="card mb-4">
+    <div class="card-body">
+      <h2 class="card-title">{{ editingRoomId() ? 'Sửa phòng #' + editingRoomId() : 'Thêm phòng' }}</h2>
+      <form ngNativeValidate class="row g-3 align-items-end" (ngSubmit)="saveRoom()">
+        <div class="col-md-5">
+          <label class="form-label" for="room-type">Loại phòng</label>
+          <input
+            id="room-type"
+            class="form-control"
+            name="roomType"
+            placeholder="Deluxe, Standard..."
+            [(ngModel)]="roomType"
+            maxlength="255"
+            required
+          />
+        </div>
+        <div class="col-md-5">
+          <label class="form-label" for="room-price">Giá một đêm (₫)</label>
+          <input id="room-price" class="form-control" type="number" name="price" min="0" step="any" [(ngModel)]="price" required />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button class="btn btn-primary flex-fill">Lưu</button>
+          @if (editingRoomId()) {
+            <button type="button" class="btn btn-outline-secondary" (click)="cancelEditRoom()">Hủy</button>
+          }
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<h2 class="mb-3">
+  @if (onlyAvailable()) {
+    Phòng trống từ {{ searchedCheckIn() | date: 'dd/MM/yyyy' }} đến {{ searchedCheckOut() | date: 'dd/MM/yyyy' }}
+  } @else {
+    Tất cả phòng
+  }
+</h2>
+@if (rooms(); as page) {
+  <div class="card table-card">
+    <table class="table table-hover table-stack align-middle">
+      <thead>
+        <tr>
+          <th>Mã phòng</th>
+          <th>Loại phòng</th>
+          <th class="num">Giá / đêm</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (room of page.content; track room.roomId) {
+          <tr>
+            <td data-label="Mã phòng">#{{ room.roomId }}</td>
+            <td data-label="Loại phòng" class="fw-semibold">{{ room.roomType }}</td>
+            <td data-label="Giá / đêm" class="num">{{ room.price | currency: 'VND' }}</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-primary btn-sm" (click)="book(room)">Đặt phòng</button>
+                @if (auth.isAdmin()) {
+                  <button class="btn btn-outline-secondary btn-sm" (click)="editRoom(room)">Sửa</button>
+                  <button class="btn btn-outline-danger btn-sm" (click)="removeRoom(room)">Xóa</button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="empty">Không có phòng nào.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination [page]="page" (pageChange)="loadRooms($event)" />
+}

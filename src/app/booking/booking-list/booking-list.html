@@ -1,0 +1,59 @@
+<div class="page-head">
+  <h1>{{ auth.isAdmin() ? 'Tất cả đơn đặt phòng' : 'Đơn đặt phòng của tôi' }}</h1>
+</div>
+
+@if (auth.isAdmin()) {
+  <form ngNativeValidate class="row g-2 mb-4 align-items-end" (ngSubmit)="filter()">
+    <div class="col-auto">
+      <label class="form-label" for="customer-id">Mã khách hàng</label>
+      <input id="customer-id" class="form-control" type="number" name="customerId" placeholder="Để trống: tất cả" [(ngModel)]="customerId" />
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Lọc</button></div>
+  </form>
+}
+
+@if (bookings(); as page) {
+  <div class="card table-card">
+    <table class="table table-hover table-stack align-middle">
+      <thead>
+        <tr>
+          <th>Mã đơn</th>
+          @if (auth.isAdmin()) {
+            <th>Mã khách</th>
+          }
+          <th>Phòng</th>
+          <th>Nhận phòng</th>
+          <th>Trả phòng</th>
+          <th class="num">Tổng tiền</th>
+          <th>Trạng thái</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (booking of page.content; track booking.bookingId) {
+          <tr>
+            <td data-label="Mã đơn" class="fw-semibold">#{{ booking.bookingId }}</td>
+            @if (auth.isAdmin()) {
+              <td data-label="Mã khách">{{ booking.customerId }}</td>
+            }
+            <td data-label="Phòng">#{{ booking.roomId }}</td>
+            <td data-label="Nhận phòng">{{ booking.checkInDate | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+            <td data-label="Trả phòng">{{ booking.checkOutDate | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+            <td data-label="Tổng tiền" class="num">{{ booking.totalPrice | currency: 'VND' }}</td>
+            <td data-label="Trạng thái">
+              <span [class]="statusClass(booking.status)">{{ statusLabel(booking.status) }}</span>
+            </td>
+            <td class="text-end">
+              <a class="btn btn-outline-primary btn-sm ms-auto" [routerLink]="['/bookings', booking.bookingId]">Chi tiết</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="empty">Chưa có đơn đặt phòng nào. <a routerLink="/hotels">Đặt phòng ngay</a></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination [page]="page" (pageChange)="load($event)" />
+}

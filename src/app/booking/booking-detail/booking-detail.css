@@ -1,0 +1,73 @@
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem 1.5rem;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+  text-align: right;
+}
+
+.money {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 0 1.5rem;
+}
+
+.money > div {
+  padding: 1rem 1.25rem;
+}
+
+.money > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.money dt {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.money dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.money dd.due {
+  color: #b42332;
+}
+
+.section-title {
+  margin: 0;
+  padding: 1.25rem 1.25rem 1rem;
+}
+
+@media (max-width: 575.98px) {
+  .money {
+    grid-template-columns: 1fr;
+  }
+
+  .money > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block: 0.65rem;
+  }
+
+  .money > div + div {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}

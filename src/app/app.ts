@@ -1,12 +1,21 @@
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Header } from './header/header';
+import { NotifyService } from './shared/notify.service';
+import { AuthService } from './service/auth.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, Header],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class App {
-  protected readonly title = signal('demo-hotel-management-angular');
+export class App implements OnInit {
+  protected notify = inject(NotifyService);
+  private auth = inject(AuthService);
+
+  // Mở lại trang thì lấy quyền mới nhất, không tin quyền cũ trong localStorage
+  ngOnInit() {
+    this.auth.refreshUser().subscribe({ error: () => {} });
+  }
 }

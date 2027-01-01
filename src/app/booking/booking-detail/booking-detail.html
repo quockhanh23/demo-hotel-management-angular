@@ -1,0 +1,224 @@
+<a routerLink="/bookings" class="back-link">&larr; Danh sách đơn</a>
+
+@if (booking(); as b) {
+  <div class="page-head d-flex flex-wrap align-items-center gap-3">
+    <h1>Đơn #{{ b.bookingId }}</h1>
+    <span [class]="statusClass(b.status)">{{ statusLabel(b.status) }}</span>
+  </div>
+
+  <dl class="card money">
+    <div>
+      <dt>Tổng tiền</dt>
+      <dd>{{ b.totalPrice | currency: 'VND' }}</dd>
+    </div>
+    <div>
+      <dt>Đã trả</dt>
+      <dd>{{ paid() | currency: 'VND' }}</dd>
+    </div>
+    <div>
+      <dt>Còn lại</dt>
+      <dd [class.due]="remaining() > 0">{{ remaining() | currency: 'VND' }}</dd>
+    </div>
+  </dl>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="card-title">Thông tin đặt phòng</h2>
+          <dl class="facts">
+            <dt>Khách sạn</dt>
+            <dd>
+              @if (hotel(); as h) {
+                <a [routerLink]="['/hotels', h.hotelId]">{{ h.hotelName }}</a>
+              } @else {
+                -
+              }
+            </dd>
+            <dt>Phòng</dt>
+            <dd>#{{ b.roomId }} {{ room()?.roomType }}</dd>
+            @if (auth.isAdmin()) {
+              <dt>Mã khách</dt>
+              <dd>{{ b.customerId }}</dd>
+            }
+            <dt>Nhận phòng</dt>
+            <dd>{{ b.checkInDate | date: 'dd/MM/yyyy' : 'UTC' }}</dd>
+            <dt>Trả phòng</dt>
+            <dd>{{ b.checkOutDate | date: 'dd/MM/yyyy' : 'UTC' }}</dd>
+            <dt>Ngày đặt</dt>
+            <dd>{{ b.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </dl>
+        </div>
+        @if (isOpen()) {
+          <div class="card-footer bg-white">
+            <form ngNativeValidate class="row g-2 align-items-end" (ngSubmit)="updateDates()">
+              <div class="col">
+                <label class="form-label small" for="stay-checkIn">Nhận phòng</label>
+                <input id="stay-checkIn" class="form-control form-control-sm" type="date" name="checkIn" [(ngModel)]="checkIn" />
+              </div>
+              <div class="col">
+                <label class="form-label small" for="stay-checkOut">Trả phòng</label>
+                <input id="stay-checkOut" class="form-control form-control-sm" type="date" name="checkOut" [min]="checkIn()" [(ngModel)]="checkOut" />
+              </div>
+              <div class="col-auto">
+                <button class="btn btn-outline-primary btn-sm">Đổi ngày</button>
+              </div>
+            </form>
+            <div class="d-flex gap-2 mt-3">
+              @if (canCancel()) {
+                <button class="btn btn-outline-danger btn-sm" (click)="cancel()">Hủy đơn</button>
+              }
+              @if (auth.isAdmin() && b.status === 'CONFIRMED') {
+                <button class="btn btn-primary btn-sm" (click)="complete()">Hoàn thành đơn</button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <h2 class="section-title">Dịch vụ đi kèm</h2>
+        <table class="table table-stack align-middle">
+          <thead>
+            <tr>
+              <th>Dịch vụ</th>
+              <th class="num">SL</th>
+              <th class="num">Đơn giá</th>
+              <th class="num">Thành tiền</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (detail of details(); track detail.bookingServiceId) {
+              <tr>
+                <td data-label="Dịch vụ">{{ serviceName(detail.serviceId) }}</td>
+                <td data-label="Số lượng" class="num">{{ detail.quantity }}</td>
+                <td data-label="Đơn giá" class="num">{{ detail.price | currency: 'VND' }}</td>
+                <td data-label="Thành tiền" class="num">{{ detail.price * detail.quantity | currency: 'VND' }}</td>
+                <td class="text-end">
+                  @if (isOpen()) {
+                    <button class="btn btn-link text-danger btn-sm p-0 ms-auto" (click)="removeService(detail)">Bỏ</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty">Chưa dùng dịch vụ nào.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (isOpen()) {
+          <form ngNativeValidate class="card-footer bg-white mt-auto" (ngSubmit)="addService()">
+            <div class="row g-2">
+              <div class="col">
+                <select class="form-select form-select-sm" aria-label="Dịch vụ" name="serviceId" [(ngModel)]="serviceId">
+                  <option [ngValue]="null">-- Chọn dịch vụ --</option>
+                  @for (s of services(); track s.serviceId) {
+                    <option [ngValue]="s.serviceId">{{ s.serviceName }} ({{ s.price | currency: 'VND' }})</option>
+                  }
+                </select>
+              </div>
+              <div class="col-3">
+                <input class="form-control form-control-sm" type="number" aria-label="Số lượng" name="quantity" min="1" [(ngModel)]="quantity" />
+              </div>
+              <div class="col-auto">
+                <button class="btn btn-primary btn-sm">Thêm</button>
+              </div>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <h2 class="section-title">Thanh toán</h2>
+        <table class="table table-stack align-middle">
+          <thead>
+            <tr>
+              <th>Mã</th>
+              <th>Ngày</th>
+              <th class="num">Số tiền</th>
+              <th>Hình thức</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of payments(); track p.paymentId) {
+              @if (editingPaymentId() === p.paymentId) {
+                <tr>
+                  <td data-label="Mã">#{{ p.paymentId }}</td>
+                  <td data-label="Ngày">{{ p.paymentDate | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td data-label="Số tiền">
+                    <input class="form-control form-control-sm" aria-label="Số tiền" type="number" min="1" step="any" [(ngModel)]="editAmount" />
+                  </td>
+                  <td data-label="Hình thức">
+                    <select class="form-select form-select-sm" aria-label="Hình thức" [(ngModel)]="editMethod">
+                      @for (m of methods; track m) {
+                        <option [value]="m">{{ methodLabels[m] ?? m }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <button class="btn btn-primary btn-sm" (click)="savePayment()">Lưu</button>
+                    <button class="btn btn-outline-secondary btn-sm ms-1" (click)="editingPaymentId.set(null)">Hủy</button>
+                  </td>
+                </tr>
+              } @else {
+                <tr>
+                  <td data-label="Mã">#{{ p.paymentId }}</td>
+                  <td data-label="Ngày">{{ p.paymentDate | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td data-label="Số tiền" class="num">{{ p.amount | currency: 'VND' }}</td>
+                  <td data-label="Hình thức">{{ methodLabels[p.method] ?? p.method }}</td>
+                  <td class="text-end">
+                    @if (auth.isAdmin() && isOpen()) {
+                      <button class="btn btn-link btn-sm p-0 ms-auto" (click)="editPayment(p)">Sửa</button>
+                    }
+                  </td>
+                </tr>
+              }
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty">Chưa có thanh toán nào.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (auth.isAdmin() && isOpen() && remaining() > 0) {
+          <form ngNativeValidate class="card-footer bg-white" (ngSubmit)="addPayment()">
+            <div class="row g-2">
+              <div class="col-md-4">
+                <input
+                  class="form-control form-control-sm"
+                  type="number"
+                  aria-label="Số tiền"
+                  name="amount"
+                  min="1"
+                  step="any"
+                  placeholder="Số tiền"
+                  [(ngModel)]="paymentAmount"
+                />
+              </div>
+              <div class="col-md-3">
+                <select class="form-select form-select-sm" aria-label="Hình thức" name="method" [(ngModel)]="paymentMethod">
+                  @for (m of methods; track m) {
+                    <option [value]="m">{{ methodLabels[m] ?? m }}</option>
+                  }
+                </select>
+              </div>
+              <div class="col-auto">
+                <button class="btn btn-primary btn-sm">Ghi nhận thanh toán</button>
+              </div>
+            </div>
+          </form>
+        } @else if (!auth.isAdmin() && isOpen() && remaining() > 0) {
+          <p class="card-footer bg-white text-muted mb-0">Vui lòng thanh toán số tiền còn lại tại quầy lễ tân.</p>
+        }
+      </div>
+    </div>
+  </div>
+}

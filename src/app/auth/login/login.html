@@ -1,0 +1,21 @@
+<div class="card auth-card">
+  <div class="card-body">
+    <h1>Đăng nhập</h1>
+    <p class="lead-text">Đăng nhập để đặt phòng và xem đơn của bạn.</p>
+    <form ngNativeValidate (ngSubmit)="submit()">
+      <div class="mb-3">
+        <label class="form-label" for="login-username">Tên đăng nhập</label>
+        <input id="login-username" class="form-control" name="username" [(ngModel)]="username" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="login-password">Mật khẩu</label>
+        <input id="login-password" class="form-control" type="password" name="password" [(ngModel)]="password" required />
+      </div>
+      <button class="btn btn-primary w-100" [disabled]="loading()">Đăng nhập</button>
+    </form>
+    <div class="d-flex justify-content-between mt-3">
+      <a routerLink="/register">Tạo tài khoản</a>
+      <a routerLink="/reset-password">Quên mật khẩu?</a>
+    </div>
+  </div>
+</div>

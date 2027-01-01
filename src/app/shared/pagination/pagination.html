@@ -1,0 +1,26 @@
+@if (page().page.totalPages > 1) {
+  <nav aria-label="Phân trang">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" [class.disabled]="page().page.number === 0">
+        <button class="page-link" aria-label="Trang trước" [disabled]="page().page.number === 0" (click)="pageChange.emit(page().page.number - 1)">
+          &laquo;
+        </button>
+      </li>
+      @for (p of pages(); track p) {
+        <li class="page-item" [class.active]="p === page().page.number">
+          <button class="page-link" (click)="pageChange.emit(p)">{{ p + 1 }}</button>
+        </li>
+      }
+      <li class="page-item" [class.disabled]="page().page.number + 1 >= page().page.totalPages">
+        <button
+          class="page-link"
+          aria-label="Trang sau"
+          [disabled]="page().page.number + 1 >= page().page.totalPages"
+          (click)="pageChange.emit(page().page.number + 1)"
+        >
+          &raquo;
+        </button>
+      </li>
+    </ul>
+  </nav>
+}

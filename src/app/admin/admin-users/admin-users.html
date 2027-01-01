@@ -1,0 +1,67 @@
+<div class="page-head">
+  <h1>Quản lý người dùng</h1>
+</div>
+
+@if (users(); as page) {
+  <div class="card table-card">
+    <table class="table table-hover table-stack align-middle">
+      <thead>
+        <tr>
+          <th>Mã</th>
+          <th>Tên đăng nhập</th>
+          <th>Số điện thoại</th>
+          <th>Ngày tạo</th>
+          <th>Quyền</th>
+          <th>Trạng thái</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of page.content; track user.id) {
+          <tr>
+            <td data-label="Mã">#{{ user.id }}</td>
+            <td data-label="Tên đăng nhập">
+              <span
+                ><span class="fw-semibold">{{ user.username }}</span>
+                @if (isMe(user)) {
+                  <span class="text-muted ms-1">(bạn)</span>
+                }
+              </span>
+            </td>
+            <td data-label="Số điện thoại">{{ user.phone }}</td>
+            <td data-label="Ngày tạo">{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
+            <td data-label="Quyền">
+              <span class="status" [class.status-pending]="user.role === ROLE_ADMIN">
+                {{ user.role === ROLE_ADMIN ? 'Admin' : 'Khách hàng' }}
+              </span>
+            </td>
+            <td data-label="Trạng thái">
+              <select
+                class="form-select form-select-sm"
+                [attr.aria-label]="'Trạng thái của ' + user.username"
+                [disabled]="isMe(user)"
+                (change)="changeStatus(user, $event)"
+              >
+                @for (s of statuses; track s) {
+                  <option [value]="s" [selected]="s === user.status">{{ statusLabels[s] ?? s }}</option>
+                }
+              </select>
+            </td>
+            <td>
+              @if (!isMe(user)) {
+                <div class="row-actions">
+                  <button class="btn btn-outline-secondary btn-sm" (click)="toggleRole(user)">
+                    {{ user.role === ROLE_ADMIN ? 'Bỏ admin' : 'Cấp admin' }}
+                  </button>
+                  <button class="btn btn-outline-secondary btn-sm" (click)="remove(user, false)">Vô hiệu hóa</button>
+                  <button class="btn btn-outline-danger btn-sm" (click)="remove(user, true)">Xóa hẳn</button>
+                </div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination [page]="page" (pageChange)="load($event)" />
+}
